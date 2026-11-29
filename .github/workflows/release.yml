@@ -1,4 +1,5 @@
-name: Build release
+name: Release Codex Account Switcher
+run-name: Generate VSIX and GitHub release
 
 on:
   push:
@@ -49,8 +50,13 @@ jobs:
           if git rev-parse --verify --quiet "refs/tags/$tag" >/dev/null; then
             tag_commit="$(git rev-list -n 1 "refs/tags/$tag")"
             if [[ "$tag_commit" != "$(git rev-parse HEAD)" ]]; then
-              echo "Tag $tag already points to a different commit; refusing to overwrite it." >&2
-              exit 1
+              echo "Tag $tag already exists; building its existing commit without moving the tag."
+              git checkout --detach "$tag_commit"
+              tagged_version="$(node -p "require('./package.json').version")"
+              if [[ "$tagged_version" != "$version" ]]; then
+                echo "Existing tag has package version $tagged_version, expected $version." >&2
+                exit 1
+              fi
             fi
           fi
       - name: Run tests
