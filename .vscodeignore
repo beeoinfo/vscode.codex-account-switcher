@@ -1,0 +1,13 @@
+**
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!PRIVACY.md
+!SECURITY.md
+!src/extension.js
+!src/auth.js
+!src/quota.js
+!codex-account-switcher.png
+!codex-icon.ttf
+!screenshot.png

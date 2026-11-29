@@ -1,0 +1,31 @@
+{
+  "name": "codex-account-switcher",
+  "displayName": "Codex Account Switcher",
+  "description": "Switch between locally saved Codex accounts from the status bar.",
+  "version": "0.24.0",
+  "icon": "codex-account-switcher.png",
+  "publisher": "beeoinfo",
+  "license": "MIT",
+  "preview": true,
+  "keywords": ["codex", "account", "switcher"],
+  "repository": { "type": "git", "url": "https://github.com/beeoinfo/vscode.codex-account-switcher.git" },
+  "homepage": "https://github.com/beeoinfo/vscode.codex-account-switcher#readme",
+  "bugs": { "url": "https://github.com/beeoinfo/vscode.codex-account-switcher/issues" },
+  "engines": { "vscode": "^1.96.2" },
+  "categories": ["Other"],
+  "main": "./src/extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "extensionKind": ["ui"],
+  "contributes": {
+    "icons": {
+      "beeoinfo-codex-switcher-logo": {
+        "description": "Codex Account Switcher",
+        "default": { "fontPath": "./codex-icon.ttf", "fontCharacter": "\\E001" }
+      }
+    },
+    "commands": [
+      { "command": "codexAccountSwitcher.open", "title": "Codex: Switch Account" }
+    ]
+  },
+  "scripts": { "test": "node --test test/*.test.js" }
+}
