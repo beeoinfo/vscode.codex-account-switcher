@@ -6,24 +6,13 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
-    inputs:
-      runner:
-        description: GitHub-hosted runner
-        type: choice
-        default: ubuntu-latest
-        options:
-          - ubuntu-latest
-          - windows-latest
 
 permissions:
   contents: read
 
 jobs:
   package:
-    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
-    concurrency:
-      group: release-${{ github.repository }}
-      cancel-in-progress: false
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
