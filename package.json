@@ -2,7 +2,7 @@
   "name": "codex-account-switcher",
   "displayName": "Codex Account Switcher",
   "description": "Switch between locally saved Codex accounts from the status bar.",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "icon": "codex-account-switcher.png",
   "publisher": "beeoinfo",
   "license": "MIT",

@@ -2,7 +2,7 @@
 
 Switch between saved Codex ChatGPT sessions from the VS Code status bar and view available usage limits. This is an independent community extension; it is not affiliated with or endorsed by OpenAI.
 
-![Codex account usage overview in the VS Code status bar](screenshot.png)
+<img src="screenshot.png" alt="Codex account usage overview in the VS Code status bar" width="340">
 
 ## Getting started
 
