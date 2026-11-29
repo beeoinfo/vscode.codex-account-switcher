@@ -1,0 +1,81 @@
+name: Build release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release-${{ github.repository }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check version and existing release
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          tag="v$version"
+          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF_NAME" != "$tag" ]]; then
+            echo "Tag $GITHUB_REF_NAME does not match package version $version" >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          releases="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')"
+          if grep -Fxq "$tag" <<< "$releases"; then
+            echo "Release $tag already exists; nothing to do."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "exists=false" >> "$GITHUB_OUTPUT"
+          git fetch origin --tags
+          if git rev-parse --verify --quiet "refs/tags/$tag" >/dev/null; then
+            tag_commit="$(git rev-list -n 1 "refs/tags/$tag")"
+            if [[ "$tag_commit" != "$(git rev-parse HEAD)" ]]; then
+              echo "Tag $tag already points to a different commit; refusing to overwrite it." >&2
+              exit 1
+            fi
+          fi
+      - name: Run tests
+        if: steps.version.outputs.exists != 'true'
+        run: npm test
+      - name: Package extension
+        if: steps.version.outputs.exists != 'true'
+        run: npx --yes @vscode/vsce@4.1.0 package --no-dependencies --out codex-account-switcher.vsix
+      - name: Upload build artifact
+        if: steps.version.outputs.exists != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: codex-account-switcher-vsix
+          path: codex-account-switcher.vsix
+          if-no-files-found: error
+      - name: Create tag and GitHub release
+        if: steps.version.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! git rev-parse --verify --quiet "refs/tags/$RELEASE_TAG" >/dev/null; then
+            git tag "$RELEASE_TAG"
+            git push origin "refs/tags/$RELEASE_TAG"
+          fi
+          gh release create "$RELEASE_TAG" codex-account-switcher.vsix --verify-tag --generate-notes --title "$RELEASE_TAG"
